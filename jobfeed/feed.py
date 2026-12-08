@@ -82,7 +82,7 @@ def fresher_feed(jobs):
 
 def _date_key(job):
     """Return a sortable UTC timestamp, with missing dates last."""
-    value = job.get("posted_at") or job.get("posted_date") or job.get("date")
+    value = job.get("posted_on") or job.get("posted_at") or job.get("posted_date") or job.get("date")
     if not value:
         return float("-inf")
 
@@ -123,7 +123,7 @@ from datetime import datetime, timezone
 
 def _date_key(job):
     value = (
-        job.get("posted_at")
+        job.get("posted_on") or job.get("posted_at")
         or job.get("posted_date")
         or job.get("date")
     )
@@ -171,7 +171,7 @@ from datetime import datetime, timezone
 
 def _date_key(job):
     value = (
-        job.get("posted_at")
+        job.get("posted_on") or job.get("posted_at")
         or job.get("posted_date")
         or job.get("date")
     )
