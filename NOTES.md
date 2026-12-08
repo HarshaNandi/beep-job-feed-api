@@ -1,0 +1,11 @@
+# Engineering Task Notes
+- Bug 1: City aliases were case-sensitive.
+- Bug 2: Experience ranges used the last number instead of the minimum.
+- Bug 3: Duplicate detection was case-sensitive.
+- Fixed city normalization using casefold().
+- Fixed experience parsing using the minimum number.
+- Fixed deduplication using normalized company, title, and city.
+- Added search() with city, role, and fresher filters.
+- Added FastAPI GET /jobs endpoint.
+- Left out the frontend track because I selected backend.
+- Limitation: Live deployment is optional and not yet completed.
