@@ -80,50 +80,12 @@ def fresher_feed(jobs):
     ]
 
 
-def _date_key(job):
-    """Return a sortable UTC timestamp, with missing dates last."""
-    value = job.get("posted_on") or job.get("posted_at") or job.get("posted_date") or job.get("date")
-    if not value:
-        return float("-inf")
-
-    try:
-        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.timestamp()
-    except (ValueError, TypeError, OverflowError):
-        return float("-inf")
-
-
-def search(jobs, city=None, role_contains=None, fresher_only=True):
-    """Filter jobs by city and title; return newest posts first."""
-    results = fresher_feed(jobs) if fresher_only else [
-        dict(j, city=normalize_city(j["city"]))
-        for j in dedupe(jobs)
-    ]
-
-    if city:
-        target = normalize_city(city).casefold()
-        results = [
-            j for j in results
-            if j["city"].casefold() == target
-        ]
-
-    if role_contains:
-        query = role_contains.strip().casefold()
-        results = [
-            j for j in results
-            if query in j["title"].casefold()
-        ]
-
-    return sorted(results, key=_date_key, reverse=True)
-
-from datetime import datetime, timezone
-
 
 def _date_key(job):
+    """Sort jobs by posting date, newest first."""
     value = (
-        job.get("posted_on") or job.get("posted_at")
+        job.get("posted_on")
+        or job.get("posted_at")
         or job.get("posted_date")
         or job.get("date")
     )
@@ -144,54 +106,6 @@ def _date_key(job):
 
 def search(jobs, city=None, role_contains=None, fresher_only=True):
     """Search jobs by city and role, newest first."""
-
-    results = fresher_feed(jobs) if fresher_only else [
-        dict(j, city=normalize_city(j["city"]))
-        for j in dedupe(jobs)
-    ]
-
-    if city:
-        target = normalize_city(city).casefold()
-        results = [
-            job for job in results
-            if job["city"].casefold() == target
-        ]
-
-    if role_contains:
-        query = role_contains.strip().casefold()
-        results = [
-            job for job in results
-            if query in job["title"].casefold()
-        ]
-
-    return sorted(results, key=_date_key, reverse=True)
-
-from datetime import datetime, timezone
-
-
-def _date_key(job):
-    value = (
-        job.get("posted_on") or job.get("posted_at")
-        or job.get("posted_date")
-        or job.get("date")
-    )
-
-    if not value:
-        return float("-inf")
-
-    try:
-        dt = datetime.fromisoformat(
-            str(value).replace("Z", "+00:00")
-        )
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.timestamp()
-    except (ValueError, TypeError, OverflowError):
-        return float("-inf")
-
-
-def search(jobs, city=None, role_contains=None, fresher_only=True):
-    """Filter jobs by city and role, newest first."""
 
     results = (
         fresher_feed(jobs)

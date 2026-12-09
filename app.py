@@ -1,5 +1,8 @@
 
-from fastapi import FastAPI, Query
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from jobfeed.feed import load, search
 
 app = FastAPI(
@@ -11,7 +14,11 @@ app = FastAPI(
 
 @app.get("/")
 def home():
-    return {"message": "Job Feed API is running", "docs": "/docs"}
+    return {
+        "message": "Job Feed API is running",
+        "docs": "/docs",
+        "dashboard": "/dashboard",
+    }
 
 
 @app.get("/jobs")
@@ -28,3 +35,10 @@ def get_jobs(
         fresher_only=fresher_only,
     )
     return {"count": len(results), "jobs": results}
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard():
+    return FileResponse(
+        Path(__file__).parent / "dashboard.html"
+    )
